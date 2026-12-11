@@ -1,0 +1,6 @@
+{
+  "name": "MF0486 · Clínica Fisios Voxel Edition",
+  "description": "Juego educativo 3D Voxel de auditoría de ciberseguridad Linux (MF0486) en la Clínica Fisios con minijuegos interactivos, terminal Bash, pistas con Gemini y examen final.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

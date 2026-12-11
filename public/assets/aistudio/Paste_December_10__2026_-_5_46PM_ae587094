@@ -1,0 +1,1990 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MF0486 · Academia & Examen de Seguridad Linux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#070b14',
+              panel: '#0f172a',
+              card: '#111827',
+              border: '#1e293b',
+              green: '#22c55e',
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              red: '#ef4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.06), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.06), transparent 35%);
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    /* Animaciones sutiles */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.25); }
+      50% { box-shadow: 0 0 18px 2px rgba(34, 197, 94, 0.35); }
+    }
+    .glow-green {
+      animation: pulseGlow 2.4s infinite;
+    }
+    .terminal-scanline {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.12) 50%
+      );
+      background-size: 100% 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- BARRA SUPERIOR FIJA -->
+  <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Identidad y botón menú -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="btn-home" onclick="navigateTo('menu')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 transition text-sm font-medium shrink-0" title="Volver al Menú Principal">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#22c55e]"></span>
+          <span class="hidden sm:inline font-mono-code font-bold text-emerald-400">MF0486</span>
+          <span class="sm:hidden font-mono-code font-bold text-emerald-400">Menú</span>
+        </button>
+        <div class="hidden md:flex flex-col leading-tight truncate">
+          <span class="text-xs font-semibold text-slate-200 truncate">Academia & Examen de Seguridad Linux</span>
+          <span class="text-[11px] text-slate-400 font-mono-code">Caso práctico: Clínica Fisios · Servidor Debian</span>
+        </div>
+      </div>
+
+      <!-- Indicadores XP, Racha, Progreso y Audio -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Progreso Global -->
+        <div class="hidden sm:flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5">
+          <span class="text-[11px] text-slate-400 font-medium">Progreso</span>
+          <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="global-progress-text" class="text-xs font-mono-code font-bold text-cyan-400">0%</span>
+        </div>
+
+        <!-- Racha -->
+        <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5" title="Racha de aciertos consecutivos">
+          <span class="text-amber-400 text-sm">🔥</span>
+          <span id="hud-streak" class="text-xs sm:text-sm font-mono-code font-bold text-amber-400">0</span>
+        </div>
+
+        <!-- XP -->
+        <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5" title="Puntos de experiencia">
+          <span class="text-emerald-400 text-xs font-mono-code font-bold">XP</span>
+          <span id="hud-xp" class="text-xs sm:text-sm font-mono-code font-bold text-emerald-400">0</span>
+        </div>
+
+        <!-- Botón de Audio -->
+        <button id="btn-audio" onclick="toggleAudio()" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-emerald-400 transition" title="Activar / Silenciar sonido">
+          <span id="audio-icon" class="text-base leading-none">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICACIÓN TOAST FLOTANTE (reemplaza alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <!-- El contenido se renderiza dinámicamente aquí -->
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500 font-mono-code">
+    MF0486 · Seguridad en equipos informáticos · Laboratorio interactivo Clínica Fisios
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. MOTOR DE AUDIO RETRO (WEB AUDIO API)
+    // =========================================================================
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'key') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(520 + Math.random() * 80, now);
+            gain.gain.setValueAtTime(0.015, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+            osc.start(now);
+            osc.stop(now + 0.03);
+          } else if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.32);
+          } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          } else if (type === 'victory') {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.type = 'triangle';
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.frequency.setValueAtTime(freq, now + idx * 0.1);
+              g.gain.setValueAtTime(0.09, now + idx * 0.1);
+              g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.28);
+              o.start(now + idx * 0.1);
+              o.stop(now + idx * 0.1 + 0.28);
+            });
+          }
+        } catch (e) {
+          // Silenciar si el navegador bloquea audio
+        }
+      }
+    };
+
+    function toggleAudio() {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      document.getElementById('audio-icon').textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      if (SoundEngine.enabled) SoundEngine.play('key');
+      showToast(SoundEngine.enabled ? 'Audio activado' : 'Audio silenciado', 'info');
+    }
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y UTILIDADES DE INTERFAZ
+    // =========================================================================
+    const AppState = {
+      view: 'menu',
+      xp: 0,
+      streak: 0,
+      maxStreak: 0,
+      progress: {
+        terminal: { completed: [], total: 8 },
+        chmod: { score: 0, completed: false },
+        detective: { completed: [], total: 6 },
+        arcade: { roundsDone: [], total: 3 },
+        exam: { bestScore: null, completed: false }
+      }
+    };
+
+    function addXP(amount, isCorrect = true) {
+      if (isCorrect) {
+        AppState.streak++;
+        if (AppState.streak > AppState.maxStreak) AppState.maxStreak = AppState.streak;
+        const bonus = Math.min(AppState.streak - 1, 5) * 5;
+        AppState.xp += amount + bonus;
+        SoundEngine.play('success');
+      } else {
+        AppState.streak = 0;
+        SoundEngine.play('error');
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-xp').textContent = AppState.xp;
+      document.getElementById('hud-streak').textContent = AppState.streak;
+
+      // Calcular progreso global (5 módulos, 20% cada uno)
+      const pTerm = (AppState.progress.terminal.completed.length / AppState.progress.terminal.total) * 20;
+      const pChmod = Math.min(AppState.progress.chmod.score / 8, 1) * 20;
+      const pDet = (AppState.progress.detective.completed.length / AppState.progress.detective.total) * 20;
+      const pArc = (AppState.progress.arcade.roundsDone.length / AppState.progress.arcade.total) * 20;
+      const pExam = AppState.progress.exam.completed ? 20 : 0;
+      const totalPct = Math.round(pTerm + pChmod + pDet + pArc + pExam);
+
+      document.getElementById('global-progress-bar').style.width = `${totalPct}%`;
+      document.getElementById('global-progress-text').textContent = `${totalPct}%`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/60 text-red-200',
+        amber: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md animate-fade ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function navigateTo(view) {
+      // Limpiar temporizadores si había alguno en arcade
+      if (ArcadeState.timerId) {
+        clearInterval(ArcadeState.timerId);
+        ArcadeState.timerId = null;
+      }
+      AppState.view = view;
+      SoundEngine.play('key');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. MENÚ PRINCIPAL
+    // =========================================================================
+    function renderMenu() {
+      const pTerm = AppState.progress.terminal.completed.length;
+      const pDet = AppState.progress.detective.completed.length;
+      const pArc = AppState.progress.arcade.roundsDone.length;
+      const bestExam = AppState.progress.exam.bestScore !== null ? `${AppState.progress.exam.bestScore.toFixed(1)} / 10` : 'Pendiente';
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Banner Narrativo Clínica Fisios -->
+          <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 p-5 sm:p-7">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div class="space-y-2.5 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono-code">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  OPERACIÓN: AUDITORÍA CLÍNICA FISIOS · MF0486
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  Academia & Examen de Seguridad Linux
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Bienvenido, técnico. El servidor Linux de la <span class="text-cyan-400 font-semibold">Clínica Fisios</span> presenta descuidos críticos: cuentas de ex-empleados activas, carpetas con permisos <span class="font-mono-code text-amber-400">777</span>, servicios innecesarios y registros sin auditar. Completa los 4 laboratorios prácticos y supera el Examen Final.
+                </p>
+              </div>
+              <div class="flex flex-row lg:flex-col gap-3 shrink-0">
+                <button onclick="navigateTo('terminal')" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                  <span>💻</span> Entrar a la Terminal
+                </button>
+                <button onclick="navigateTo('exam')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-semibold text-sm transition flex items-center justify-center gap-2">
+                  <span>📝</span> Ir al Examen Final
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid de Modos Jugables -->
+          <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Tarjeta 1: Terminal -->
+            <div onclick="navigateTo('terminal')" class="group cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 p-5 transition flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono-code text-xs font-bold">MINIJUEGO 1</span>
+                  <span class="text-xs font-mono-code text-slate-400">${pTerm}/8 misiones</span>
+                </div>
+                <h2 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">Simulador de Terminal Bash</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  Consola real simulada (Debian/Kali) con Tab, historial y Ctrl+C. Ejecuta <code class="text-emerald-300">ls -la</code>, <code class="text-emerald-300">chmod</code>, <code class="text-emerald-300">usermod</code>, <code class="text-emerald-300">systemctl</code>, <code class="text-emerald-300">ss</code> y <code class="text-emerald-300">grep</code>.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-mono-code">N1 · N2 · N3</span>
+                <span class="text-emerald-400 font-semibold group-hover:translate-x-1 transition">Jugar →</span>
+              </div>
+            </div>
+
+            <!-- Tarjeta 2: Chmod Lab -->
+            <div onclick="navigateTo('chmod')" class="group cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 p-5 transition flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono-code text-xs font-bold">MINIJUEGO 2</span>
+                  <span class="text-xs font-mono-code text-slate-400">${AppState.progress.chmod.score} aciertos</span>
+                </div>
+                <h2 class="text-lg font-bold text-white group-hover:text-cyan-400 transition">Desafío Octal & Permisos</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  Domina el modo octal (<code class="text-cyan-300">r=4, w=2, x=1</code>) y la regla del juego único (dueño, grupo, otros y el poder de <code class="text-amber-300">root</code>).
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-mono-code">A06 · N2 Permisos</span>
+                <span class="text-cyan-400 font-semibold group-hover:translate-x-1 transition">Jugar →</span>
+              </div>
+            </div>
+
+            <!-- Tarjeta 3: Auditor Logs y Puertos -->
+            <div onclick="navigateTo('detective')" class="group cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-5 transition flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono-code text-xs font-bold">MINIJUEGO 3</span>
+                  <span class="text-xs font-mono-code text-slate-400">${pDet}/6 casos</span>
+                </div>
+                <h2 class="text-lg font-bold text-white group-hover:text-amber-400 transition">Auditor de Logs y Puertos</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  Modo Detective: analiza salidas reales de <code class="text-amber-300">sudo</code>, <code class="text-amber-300">su</code>, <code class="text-amber-300">ss -tulnp</code>, <code class="text-amber-300">systemctl</code> y el grupo <code class="text-amber-300">adm</code>.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-mono-code">A07 · N3 Auditoría</span>
+                <span class="text-amber-400 font-semibold group-hover:translate-x-1 transition">Investigar →</span>
+              </div>
+            </div>
+
+            <!-- Tarjeta 4: Clasificador Relámpago -->
+            <div onclick="navigateTo('arcade')" class="group cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 p-5 transition flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400 font-mono-code text-xs font-bold">MINIJUEGO 4</span>
+                  <span class="text-xs font-mono-code text-slate-400">${pArc}/3 rondas</span>
+                </div>
+                <h2 class="text-lg font-bold text-white group-hover:text-purple-400 transition">Clasificador Relámpago</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  Juego arcade de 3 rondas: Salvaguardas (P/D/C), Redes y Virtualización (NAT/DHCP/SHA-256) e Instalador Seguro de Servidor.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-mono-code">A03 · A04 · Bastionado</span>
+                <span class="text-purple-400 font-semibold group-hover:translate-x-1 transition">Jugar →</span>
+              </div>
+            </div>
+
+            <!-- Tarjeta 5: Examen Final -->
+            <div onclick="navigateTo('exam')" class="md:col-span-2 group cursor-pointer rounded-2xl bg-gradient-to-r from-slate-900 to-cyan-950/30 hover:to-cyan-950/50 border border-cyan-500/30 hover:border-cyan-400 p-5 transition flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-mono-code text-xs font-bold">EVALUACIÓN FINAL</span>
+                  <span class="text-xs font-mono-code text-cyan-300">Mejor nota: ${bestExam}</span>
+                </div>
+                <h2 class="text-xl font-bold text-white group-hover:text-cyan-300 transition">Examen Completo MF0486 (15 Preguntas)</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Pon a prueba todo el temario: opción múltiple, verdadero/falso con trampa y comandos exactos. Incluye desglose de nota por bloque temático (A03-A04, N1, N2, N3) y revisión detallada con explicaciones de los apuntes.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-mono-code">Evaluación oficial simulada · Nota sobre 10</span>
+                <span class="text-cyan-300 font-bold group-hover:translate-x-1 transition">Comenzar Examen →</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. MINIJUEGO 1: SIMULADOR DE TERMINAL BASH INTERACTIVA
+    // =========================================================================
+    const TerminalState = {
+      promptStyle: 'debian', // 'debian' | 'kali'
+      cwd: '/home/tecnico',
+      history: [],
+      historyIndex: -1,
+      currentMission: 0,
+      showHint: false,
+      lines: [
+        { type: 'system', text: 'Debian GNU/Linux 12 (bookworm) — Servidor Clínica Fisios (tty1)' },
+        { type: 'system', text: 'Escribe órdenes reales. Usa [Tab] para completar, [↑/↓] historial, [Ctrl+C] cancelar y "clear" para limpiar.' }
+      ],
+      // Sistema de ficheros virtual en memoria
+      fs: {
+        '/home/tecnico': {
+          type: 'dir',
+          children: {
+            '.bash_history': { type: 'file', perm: '-rw-------', owner: 'tecnico', group: 'tecnico', size: 214, content: 'whoami\npwd\nls\n' },
+            '.secreto': { type: 'file', perm: '-rw-------', owner: 'tecnico', group: 'tecnico', size: 42, content: 'Clave de auditoria interna: MF0486-OK\n' },
+            'borrador.txt': { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: 88, content: 'Borrador del informe de seguridad.\n' },
+            'notas.txt': { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: 64, content: '1. Revisar usuarios inactivos.\n2. Revisar permisos.\n' },
+            'pacientes.txt': { type: 'file', perm: '-rwxrwxrwx', owner: 'tecnico', group: 'fisios', size: 1024, content: 'Listado confidencial de citas - Clínica Fisios\n' },
+            'informes': {
+              type: 'dir', perm: 'drwxr-xr-x', owner: 'tecnico', group: 'tecnico', size: 4096,
+              children: {
+                'enero.txt': { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: 120, content: 'Informe enero: sin incidencias.\n' }
+              }
+            }
+          }
+        },
+        '/etc': {
+          type: 'dir',
+          children: {
+            'shadow': { type: 'file', perm: '-rw-r-----', owner: 'root', group: 'shadow', size: 1420, content: 'Permiso denegado (solo root y grupo shadow).' },
+            'services': { type: 'file', perm: '-rw-r--r--', owner: 'root', group: 'root', size: 19200, content: 'ssh 22/tcp\nhttp 80/tcp\nhttps 443/tcp\nmysql 3306/tcp\n' }
+          }
+        },
+        '/var/log': {
+          type: 'dir',
+          children: {
+            'auth.log': {
+              type: 'file', perm: '-rw-r-----', owner: 'root', group: 'adm', size: 850,
+              content: [
+                'Dec 03 09:12:04 fisios sshd[1102]: Accepted password for tecnico from 192.168.1.15 port 51204 ssh2',
+                'Dec 03 10:15:22 fisios su[2104]: pam_unix(su:auth): authentication failure; logname=ana uid=1002 tty=/dev/pts/1 ruser=ana rhost= user=root',
+                'Dec 03 10:16:05 fisios su[2110]: pam_unix(su:auth): authentication failure; logname=ana uid=1002 tty=/dev/pts/1 ruser=ana rhost= user=tecnico',
+                'Dec 03 10:20:41 fisios sudo[2210]: tecnico : TTY=pts/0 ; PWD=/home/tecnico ; USER=root ; COMMAND=/usr/bin/systemctl status cups',
+                'Dec 03 10:25:10 fisios su[2240]: pam_unix(su:session): session opened for user tecnico by (uid=0)'
+              ].join('\n')
+            }
+          }
+        }
+      },
+      users: {
+        laura: { locked: false, active: true },
+        tecnico: { locked: false, active: true },
+        ana: { locked: false, active: true }
+      },
+      services: {
+        cups: { active: true, enabled: true, port: 631 },
+        ssh: { active: true, enabled: true, port: 22 },
+        mariadb: { active: true, enabled: true, port: 3306 }
+      },
+      missionSubsteps: {
+        m2_mkdir: false,
+        m2_mv: false,
+        m6_stop: false,
+        m6_disable: false
+      }
+    };
+
+    const TERMINAL_MISSIONS = [
+      {
+        id: 1,
+        title: 'Misión 1 · Reconocimiento y ficheros ocultos',
+        desc: 'Lista todos los ficheros de tu carpeta actual en formato largo, incluyendo los ficheros ocultos (que empiezan por punto).',
+        hint: 'Usa la orden ls con las opciones -l (formato largo) y -a (ocultos): ls -la'
+      },
+      {
+        id: 2,
+        title: 'Misión 2 · Organizar carpetas y mover',
+        desc: 'Crea la carpeta "copias" y mueve el archivo "borrador.txt" dentro de "copias/" (o renómbralo con mv).',
+        hint: 'Paso 1: mkdir copias   |   Paso 2: mv borrador.txt copias/'
+      },
+      {
+        id: 3,
+        title: 'Misión 3 · Añadir sin sobrescribir',
+        desc: 'Añade la línea "Revisado" al final de notas.txt SIN borrar lo que ya contiene.',
+        hint: 'Recuerda: > sobrescribe, >> añade al final. Prueba: echo "Revisado" >> notas.txt'
+      },
+      {
+        id: 4,
+        title: 'Misión 4 · Corregir permisos 777',
+        desc: 'El archivo pacientes.txt tiene permisos 777 (todos pueden leer/escribir). Cámbialo a rw-r----- en modo octal.',
+        hint: 'rw- = 6, r-- = 4, --- = 0. Orden: chmod 640 pacientes.txt'
+      },
+      {
+        id: 5,
+        title: 'Misión 5 · Bloquear cuenta de ex-empleada',
+        desc: 'La fisioterapeuta "laura" se fue hace 3 meses. Bloquea su contraseña sin borrar sus ficheros (necesitas privilegios).',
+        hint: 'Usa sudo junto con usermod -L: sudo usermod -L laura'
+      },
+      {
+        id: 6,
+        title: 'Misión 6 · Parar y deshabilitar servicio',
+        desc: 'El servicio "cups" sobra en este servidor. Páralo ahora Y deshabilítalo para que no arranque al encender.',
+        hint: 'Dos órdenes con sudo: sudo systemctl stop cups   y   sudo systemctl disable cups'
+      },
+      {
+        id: 7,
+        title: 'Misión 7 · Inspeccionar puertos en escucha',
+        desc: 'Comprueba qué puertos TCP y UDP están en escucha mostrando números (sin traducir) y el programa/PID que los abre.',
+        hint: 'Usa ss con las opciones -t -u -l -n -p y sudo para ver programas de otros usuarios: sudo ss -tulnp'
+      },
+      {
+        id: 8,
+        title: 'Misión 8 · Auditar fallos de su en el registro',
+        desc: 'Filtra el fichero /var/log/auth.log para localizar las líneas con intentos fallidos ("authentication failure" o "failure").',
+        hint: 'Usa grep: grep "authentication failure" /var/log/auth.log  o  cat /var/log/auth.log | grep -i failure'
+      }
+    ];
+
+    function getPromptText() {
+      const displayDir = TerminalState.cwd === '/home/tecnico'
+        ? '~'
+        : TerminalState.cwd.replace('/home/tecnico/', '~/');
+      if (TerminalState.promptStyle === 'kali') {
+        return `┌──(tecnico㉿fisios)-[${displayDir}]\n└─$ `;
+      }
+      return `tecnico@fisios:${displayDir}$ `;
+    }
+
+    function getDirNode(path) {
+      if (path === '~' || path === '/home/tecnico') return TerminalState.fs['/home/tecnico'];
+      if (path === '/home/tecnico/informes') return TerminalState.fs['/home/tecnico'].children.informes;
+      if (path === '/home/tecnico/copias' && TerminalState.fs['/home/tecnico'].children.copias) {
+        return TerminalState.fs['/home/tecnico'].children.copias;
+      }
+      if (TerminalState.fs[path]) return TerminalState.fs[path];
+      return null;
+    }
+
+    function resolvePath(target) {
+      if (!target || target === '~') return '/home/tecnico';
+      if (target === '..') {
+        if (TerminalState.cwd === '/home/tecnico/informes' || TerminalState.cwd === '/home/tecnico/copias') return '/home/tecnico';
+        return '/home/tecnico';
+      }
+      if (target.startsWith('/')) return target.replace(/\/+$/, '') || '/';
+      if (target.startsWith('~/')) return '/home/tecnico/' + target.slice(2).replace(/\/+$/, '');
+      const clean = target.replace(/\/+$/, '');
+      return TerminalState.cwd === '/' ? '/' + clean : TerminalState.cwd + '/' + clean;
+    }
+
+    function octalToPerm(octal) {
+      const map = { '0':'---', '1':'--x', '2':'-w-', '3':'-wx', '4':'r--', '5':'r-x', '6':'rw-', '7':'rwx' };
+      return '-' + octal.split('').map(d => map[d] || '---').join('');
+    }
+
+    function completeTerminalMission(num) {
+      if (!AppState.progress.terminal.completed.includes(num)) {
+        AppState.progress.terminal.completed.push(num);
+        addXP(50, true);
+        showToast(`¡Misión ${num} completada! (+50 XP)`, 'success');
+        if (TerminalState.currentMission === num - 1 && num < TERMINAL_MISSIONS.length) {
+          TerminalState.currentMission = num;
+          TerminalState.showHint = false;
+        }
+        if (AppState.progress.terminal.completed.length === TERMINAL_MISSIONS.length) {
+          SoundEngine.play('victory');
+          showToast('¡Todas las misiones de Terminal completadas!', 'success');
+        }
+      }
+    }
+
+    function executeTerminalCommand(rawCmd) {
+      const cmd = rawCmd.trim();
+      const promptStr = getPromptText();
+      TerminalState.lines.push({ type: 'cmd', prompt: promptStr, text: rawCmd });
+
+      if (!cmd) {
+        renderTerminalOutput();
+        return;
+      }
+
+      TerminalState.history.push(cmd);
+      TerminalState.historyIndex = TerminalState.history.length;
+      if (TerminalState.fs['/home/tecnico'].children['.bash_history']) {
+        TerminalState.fs['/home/tecnico'].children['.bash_history'].content += cmd + '\n';
+      }
+
+      // Manejo de tuberías simples (ej. cat /var/log/auth.log | grep ...)
+      if (cmd.includes('|')) {
+        const parts = cmd.split('|').map(p => p.trim());
+        const firstOut = runSingleCommand(parts[0], true);
+        if (firstOut.error) {
+          TerminalState.lines.push({ type: 'error', text: firstOut.output });
+        } else {
+          const second = parts[1];
+          if (second.startsWith('grep')) {
+            const grepArgs = second.replace(/^grep\s+/, '');
+            const ignoreCase = grepArgs.includes('-i');
+            const pattern = grepArgs.replace(/-i\s*/g, '').replace(/["']/g, '').trim();
+            const lines = firstOut.output.split('\n').filter(l =>
+              ignoreCase ? l.toLowerCase().includes(pattern.toLowerCase()) : l.includes(pattern)
+            );
+            TerminalState.lines.push({ type: 'out', text: lines.join('\n') || '(sin coincidencias)' });
+            if (parts[0].includes('/var/log/auth.log') && /fail|authentication/i.test(pattern)) {
+              completeTerminalMission(8);
+            }
+          } else if (second.startsWith('head')) {
+            const lines = firstOut.output.split('\n').slice(0, 10);
+            TerminalState.lines.push({ type: 'out', text: lines.join('\n') });
+          } else {
+            TerminalState.lines.push({ type: 'out', text: firstOut.output });
+          }
+        }
+        renderTerminalOutput();
+        return;
+      }
+
+      const res = runSingleCommand(cmd, false);
+      if (res.clear) {
+        TerminalState.lines = [];
+      } else if (res.output !== '') {
+        TerminalState.lines.push({ type: res.error ? 'error' : 'out', text: res.output });
+      }
+      renderTerminalOutput();
+      renderTerminalSidebar();
+    }
+
+    function runSingleCommand(cmd, silentMode) {
+      // Redirección echo "texto" >> fichero  o  echo "texto" > fichero
+      const echoMatch = cmd.match(/^echo\s+(.+?)\s*(>>|>)\s*(\S+)$/);
+      if (echoMatch) {
+        const text = echoMatch[1].replace(/^["']|["']$/g, '');
+        const op = echoMatch[2];
+        const file = echoMatch[3];
+        const dir = getDirNode(TerminalState.cwd);
+        if (!dir || !dir.children) return { error: true, output: 'bash: error al escribir fichero' };
+
+        if (op === '>') {
+          if (file === 'notas.txt' && text.toLowerCase().includes('revisado')) {
+            dir.children[file] = { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: text.length, content: text + '\n' };
+            SoundEngine.play('error');
+            return {
+              error: true,
+              output: '⚠️ ¡Cuidado! Has usado ">" y has SOBRESCRITO todo el contenido anterior de notas.txt.\nRestaurando notas.txt... Usa ">>" para añadir al final sin borrar lo que había.'
+            };
+          }
+          dir.children[file] = { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: text.length, content: text + '\n' };
+          return { error: false, output: '' };
+        } else {
+          if (!dir.children[file]) {
+            dir.children[file] = { type: 'file', perm: '-rw-r--r--', owner: 'tecnico', group: 'tecnico', size: text.length, content: text + '\n' };
+          } else {
+            dir.children[file].content += text + '\n';
+            dir.children[file].size += text.length + 1;
+          }
+          if (file === 'notas.txt' && /revisado/i.test(text)) {
+            completeTerminalMission(3);
+          }
+          return { error: false, output: '' };
+        }
+      }
+
+      const tokens = cmd.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+      if (!tokens.length) return { error: false, output: '' };
+
+      let isSudo = false;
+      let idx = 0;
+      if (tokens[0] === 'sudo') {
+        isSudo = true;
+        idx = 1;
+      }
+      const prog = tokens[idx];
+      const args = tokens.slice(idx + 1).map(t => t.replace(/^["']|["']$/g, ''));
+
+      if (!prog) return { error: true, output: 'usage: sudo command' };
+
+      switch (prog) {
+        case 'clear':
+          return { clear: true, output: '' };
+
+        case 'help':
+          return {
+            error: false,
+            output: 'Órdenes disponibles: pwd, whoami, hostname, ls [-l -a -la], cd, mkdir, mv, echo (> / >>), cat, chmod, sudo usermod -L, sudo systemctl [status|stop|disable], sudo ss -tulnp, grep, clear'
+          };
+
+        case 'whoami':
+          return { error: false, output: isSudo ? 'root' : 'tecnico' };
+
+        case 'hostname':
+          return { error: false, output: 'fisios' };
+
+        case 'pwd':
+          return { error: false, output: TerminalState.cwd };
+
+        case 'ls': {
+          const flags = args.filter(a => a.startsWith('-')).join('');
+          const showAll = flags.includes('a');
+          const showLong = flags.includes('l');
+          const pathArg = args.find(a => !a.startsWith('-'));
+          const targetPath = pathArg ? resolvePath(pathArg) : TerminalState.cwd;
+          const node = getDirNode(targetPath);
+          if (!node || !node.children) return { error: true, output: `ls: no se puede acceder a '${pathArg || targetPath}': No existe el fichero o el directorio` };
+
+          const names = Object.keys(node.children).filter(n => showAll || !n.startsWith('.')).sort();
+          if (showAll && showLong && targetPath === '/home/tecnico') {
+            completeTerminalMission(1);
+          }
+          if (!showLong) {
+            return { error: false, output: names.join('   ') };
+          }
+          const rows = [];
+          if (showAll) {
+            rows.push('drwxr-xr-x 4 tecnico tecnico 4096 dic 03 09:00 .');
+            rows.push('drwxr-xr-x 3 root    root    4096 dic 01 08:00 ..');
+          }
+          names.forEach(n => {
+            const item = node.children[n];
+            rows.push(`${item.perm} 1 ${item.owner.padEnd(7)} ${item.group.padEnd(7)} ${String(item.size).padStart(5)} dic 03 10:00 ${n}`);
+          });
+          return { error: false, output: rows.join('\n') };
+        }
+
+        case 'cd': {
+          const dest = resolvePath(args[0] || '~');
+          const node = getDirNode(dest);
+          if (!node) return { error: true, output: `bash: cd: ${args[0]}: No existe el fichero o el directorio` };
+          TerminalState.cwd = dest;
+          return { error: false, output: '' };
+        }
+
+        case 'mkdir': {
+          if (!args[0]) return { error: true, output: 'mkdir: falta un operando' };
+          const dir = getDirNode(TerminalState.cwd);
+          args.forEach(folder => {
+            if (!dir.children[folder]) {
+              dir.children[folder] = { type: 'dir', perm: 'drwxr-xr-x', owner: 'tecnico', group: 'tecnico', size: 4096, children: {} };
+            }
+            if (folder === 'copias') {
+              TerminalState.missionSubsteps.m2_mkdir = true;
+              showToast('Paso 1/2 de Misión 2: carpeta "copias" creada.', 'info');
+            }
+          });
+          return { error: false, output: '' };
+        }
+
+        case 'mv': {
+          if (args.length < 2) return { error: true, output: 'mv: falta el fichero destino' };
+          const [src, dst] = args;
+          const dir = getDirNode(TerminalState.cwd);
+          if (!dir.children[src]) return { error: true, output: `mv: no se puede efectuar 'stat' sobre '${src}': No existe el fichero o el directorio` };
+          const cleanDst = dst.replace(/\/+$/, '');
+          if (dir.children[cleanDst] && dir.children[cleanDst].type === 'dir') {
+            dir.children[cleanDst].children[src] = dir.children[src];
+            delete dir.children[src];
+          } else {
+            dir.children[cleanDst] = dir.children[src];
+            delete dir.children[src];
+          }
+          if (src === 'borrador.txt') {
+            TerminalState.missionSubsteps.m2_mv = true;
+            if (TerminalState.missionSubsteps.m2_mkdir || cleanDst === 'copias' || cleanDst.startsWith('copias/')) {
+              completeTerminalMission(2);
+            } else {
+              showToast('Has movido/renombrado borrador.txt. Crea también la carpeta "copias" (mkdir copias).', 'amber');
+            }
+          }
+          return { error: false, output: '' };
+        }
+
+        case 'cat': {
+          if (!args[0]) return { error: true, output: '(cat sin fichero espera teclado; pulsa Ctrl+C para salir)' };
+          const full = resolvePath(args[0]);
+          if (full === '/var/log/auth.log') {
+            return { error: false, output: TerminalState.fs['/var/log'].children['auth.log'].content };
+          }
+          const dir = getDirNode(TerminalState.cwd);
+          if (dir && dir.children[args[0]]) {
+            return { error: false, output: dir.children[args[0]].content };
+          }
+          return { error: true, output: `cat: ${args[0]}: No existe el fichero o el directorio` };
+        }
+
+        case 'chmod': {
+          if (args.length < 2) return { error: true, output: 'chmod: faltan operandos (ej. chmod 640 pacientes.txt)' };
+          const [mode, file] = args;
+          const dir = getDirNode(TerminalState.cwd);
+          if (!dir || !dir.children[file]) return { error: true, output: `chmod: no se puede acceder a '${file}': No existe el fichero` };
+          if (/^[0-7]{3}$/.test(mode)) {
+            dir.children[file].perm = octalToPerm(mode);
+            if (file === 'pacientes.txt' && mode === '640') {
+              completeTerminalMission(4);
+            }
+            return { error: false, output: '' };
+          }
+          return { error: true, output: `chmod: modo no válido '${mode}'. Usa modo octal de 3 cifras (ej. 640).` };
+        }
+
+        case 'usermod': {
+          if (!isSudo) return { error: true, output: 'usermod: Permiso denegado. Usa sudo para modificar cuentas.' };
+          if (args.includes('-L') && args.includes('laura')) {
+            TerminalState.users.laura.locked = true;
+            completeTerminalMission(5);
+            return { error: false, output: '' };
+          }
+          return { error: true, output: 'Uso esperado: sudo usermod -L laura' };
+        }
+
+        case 'systemctl': {
+          const [action, svc] = args;
+          if (!action || !svc) return { error: true, output: 'Uso: systemctl [status|stop|disable|start|enable] servicio' };
+          if (!TerminalState.services[svc]) return { error: true, output: `Unit ${svc}.service could not be found.` };
+          const s = TerminalState.services[svc];
+          if (action === 'status') {
+            return {
+              error: false,
+              output: `● ${svc}.service - Servicio ${svc}\n   Loaded: loaded (${s.enabled ? 'enabled' : 'disabled'})\n   Active: ${s.active ? 'active (running)' : 'inactive (dead)'}`
+            };
+          }
+          if (action === 'is-enabled') {
+            return { error: false, output: s.enabled ? 'enabled' : 'disabled' };
+          }
+          if (!isSudo) return { error: true, output: `Failed to ${action} ${svc}.service: Access denied (necesitas sudo).` };
+          if (action === 'stop') {
+            s.active = false;
+            if (svc === 'cups') {
+              TerminalState.missionSubsteps.m6_stop = true;
+              if (TerminalState.missionSubsteps.m6_disable) completeTerminalMission(6);
+              else showToast('Servicio cups parado. Ahora deshabilítalo al arranque (sudo systemctl disable cups).', 'info');
+            }
+            return { error: false, output: '' };
+          }
+          if (action === 'disable') {
+            s.enabled = false;
+            if (svc === 'cups') {
+              TerminalState.missionSubsteps.m6_disable = true;
+              if (TerminalState.missionSubsteps.m6_stop) completeTerminalMission(6);
+              else showToast('Servicio cups deshabilitado. Ahora páralo (sudo systemctl stop cups).', 'info');
+            }
+            return { error: false, output: `Removed /etc/systemd/system/multi-user.target.wants/${svc}.service.` };
+          }
+          return { error: false, output: '' };
+        }
+
+        case 'ss': {
+          const flags = args.join('');
+          const hasAll = flags.includes('t') && flags.includes('u') && flags.includes('l') && flags.includes('n') && flags.includes('p');
+          const out = [
+            'Netid  State   Local Address:Port   Peer Address:Port  Process',
+            'tcp    LISTEN  0.0.0.0:22           0.0.0.0:*          ' + (isSudo ? 'users:(("sshd",pid=612,fd=3))' : ''),
+            'tcp    LISTEN  0.0.0.0:3306         0.0.0.0:*          ' + (isSudo ? 'users:(("mariadbd",pid=845,fd=21))' : ''),
+            TerminalState.services.cups.active
+              ? 'tcp    LISTEN  127.0.0.1:631        0.0.0.0:*          ' + (isSudo ? 'users:(("cupsd",pid=701,fd=7))' : '')
+              : null,
+            'udp    UNCONN  0.0.0.0:68           0.0.0.0:*          ' + (isSudo ? 'users:(("dhclient",pid=410,fd=6))' : '')
+          ].filter(Boolean).join('\n');
+
+          if (hasAll && isSudo) {
+            completeTerminalMission(7);
+          } else if (hasAll && !isSudo) {
+            showToast('Casi: añade sudo delante (sudo ss -tulnp) para ver los programas/PID de otros usuarios.', 'amber');
+          }
+          return { error: false, output: out };
+        }
+
+        case 'grep': {
+          const ignoreCase = args.includes('-i');
+          const cleanArgs = args.filter(a => a !== '-i');
+          if (cleanArgs.length < 2) return { error: true, output: 'Uso: grep [-i] "texto" /ruta/fichero' };
+          const [pattern, fileArg] = cleanArgs;
+          const full = resolvePath(fileArg);
+          let content = '';
+          if (full === '/var/log/auth.log') content = TerminalState.fs['/var/log'].children['auth.log'].content;
+          else {
+            const dir = getDirNode(TerminalState.cwd);
+            if (dir && dir.children[fileArg]) content = dir.children[fileArg].content;
+            else return { error: true, output: `grep: ${fileArg}: No existe el fichero` };
+          }
+          const matches = content.split('\n').filter(l =>
+            ignoreCase ? l.toLowerCase().includes(pattern.toLowerCase()) : l.includes(pattern)
+          );
+          if (full === '/var/log/auth.log' && /fail|authentication/i.test(pattern)) {
+            completeTerminalMission(8);
+          }
+          return { error: false, output: matches.join('\n') || '(sin coincidencias)' };
+        }
+
+        default:
+          return { error: true, output: `bash: ${prog}: command not found` };
+      }
+    }
+
+    function handleTerminalKeydown(e) {
+      const input = e.target;
+      // Ctrl+C cancela la línea actual
+      if (e.ctrlKey && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        TerminalState.lines.push({ type: 'cmd', prompt: getPromptText(), text: input.value + '^C' });
+        input.value = '';
+        SoundEngine.play('key');
+        renderTerminalOutput();
+        return;
+      }
+
+      // Enter ejecuta
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = input.value;
+        input.value = '';
+        SoundEngine.play('key');
+        executeTerminalCommand(val);
+        return;
+      }
+
+      // Flecha arriba / abajo historial
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (TerminalState.history.length > 0 && TerminalState.historyIndex > 0) {
+          TerminalState.historyIndex--;
+          input.value = TerminalState.history[TerminalState.historyIndex];
+        }
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (TerminalState.historyIndex < TerminalState.history.length - 1) {
+          TerminalState.historyIndex++;
+          input.value = TerminalState.history[TerminalState.historyIndex];
+        } else {
+          TerminalState.historyIndex = TerminalState.history.length;
+          input.value = '';
+        }
+        return;
+      }
+
+      // Tabulador autocompletado
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = input.value;
+        const parts = val.split(' ');
+        const last = parts[parts.length - 1];
+        const commands = ['ls', 'pwd', 'whoami', 'hostname', 'cd', 'mkdir', 'mv', 'echo', 'cat', 'chmod', 'sudo', 'usermod', 'systemctl', 'ss', 'grep', 'clear', 'help'];
+        const dir = getDirNode(TerminalState.cwd);
+        const files = dir && dir.children ? Object.keys(dir.children) : [];
+        const pool = parts.length === 1 ? commands : [...files, '/var/log/auth.log', 'cups', 'laura', 'stop', 'disable', 'status'];
+        const matches = pool.filter(item => item.startsWith(last));
+        if (matches.length === 1) {
+          parts[parts.length - 1] = matches[0];
+          input.value = parts.join(' ');
+          SoundEngine.play('key');
+        } else if (matches.length > 1) {
+          TerminalState.lines.push({ type: 'system', text: matches.join('   ') });
+          renderTerminalOutput();
+        }
+      }
+    }
+
+    function togglePromptStyle() {
+      TerminalState.promptStyle = TerminalState.promptStyle === 'debian' ? 'kali' : 'debian';
+      SoundEngine.play('key');
+      const promptEl = document.getElementById('term-prompt-label');
+      if (promptEl) promptEl.textContent = getPromptText();
+      const btn = document.getElementById('btn-prompt-style');
+      if (btn) btn.textContent = TerminalState.promptStyle === 'debian' ? 'Prompt: Debian' : 'Prompt: Kali';
+    }
+
+    function selectTerminalMission(idx) {
+      TerminalState.currentMission = idx;
+      TerminalState.showHint = false;
+      SoundEngine.play('key');
+      renderTerminalSidebar();
+    }
+
+    function toggleTerminalHint() {
+      TerminalState.showHint = !TerminalState.showHint;
+      SoundEngine.play('key');
+      renderTerminalSidebar();
+    }
+
+    function renderTerminalOutput() {
+      const box = document.getElementById('terminal-output');
+      if (!box) return;
+      box.innerHTML = TerminalState.lines.map(l => {
+        if (l.type === 'system') return `<div class="text-cyan-400/90 text-xs sm:text-sm whitespace-pre-wrap">${escapeHtml(l.text)}</div>`;
+        if (l.type === 'cmd') return `<div class="text-xs sm:text-sm whitespace-pre-wrap"><span class="text-emerald-400 font-semibold">${escapeHtml(l.prompt)}</span><span class="text-slate-100">${escapeHtml(l.text)}</span></div>`;
+        if (l.type === 'error') return `<div class="text-red-400 text-xs sm:text-sm whitespace-pre-wrap">${escapeHtml(l.text)}</div>`;
+        return `<div class="text-slate-300 text-xs sm:text-sm whitespace-pre-wrap">${escapeHtml(l.text)}</div>`;
+      }).join('');
+      const promptEl = document.getElementById('term-prompt-label');
+      if (promptEl) promptEl.textContent = getPromptText();
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderTerminalSidebar() {
+      const side = document.getElementById('terminal-sidebar');
+      if (!side) return;
+      const m = TERMINAL_MISSIONS[TerminalState.currentMission];
+      const done = AppState.progress.terminal.completed.includes(m.id);
+
+      side.innerHTML = `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono-code font-bold text-emerald-400">MISIÓN ACTUAL (${m.id}/8)</span>
+            ${done ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ Completada</span>' : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">Pendiente</span>'}
+          </div>
+          <h3 class="text-base font-bold text-white">${m.title}</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${m.desc}</p>
+          <div class="pt-2">
+            <button onclick="toggleTerminalHint()" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition">
+              💡 ${TerminalState.showHint ? 'Ocultar Pista' : 'Ver Pista'}
+            </button>
+            ${TerminalState.showHint ? `<div class="mt-2 p-3 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs font-mono-code">${escapeHtml(m.hint)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+          <div class="text-xs font-mono-code text-slate-400 font-bold mb-2">LISTA DE MISIONES</div>
+          <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+            ${TERMINAL_MISSIONS.map((item, i) => {
+              const isDone = AppState.progress.terminal.completed.includes(item.id);
+              const isCurr = i === TerminalState.currentMission;
+              return `
+                <button onclick="selectTerminalMission(${i})" class="text-left px-3 py-2 rounded-lg text-xs transition flex items-center justify-between gap-2 border ${isCurr ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950/60 border-slate-800/80 text-slate-400 hover:text-slate-200'}">
+                  <span class="truncate font-medium">${item.id}. ${item.title.split('·')[1] || item.title}</span>
+                  <span class="${isDone ? 'text-emerald-400' : 'text-slate-600'}">${isDone ? '✔' : '○'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTerminalView() {
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Minijuego 1 · Simulador de Terminal Bash</h2>
+              <p class="text-xs text-slate-400">Audita el servidor de la Clínica Fisios ejecutando órdenes reales.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-prompt-style" onclick="togglePromptStyle()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono-code text-cyan-300 transition">
+                Prompt: ${TerminalState.promptStyle === 'debian' ? 'Debian' : 'Kali'}
+              </button>
+              <button onclick="executeTerminalCommand('clear')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono-code text-slate-300 transition">
+                clear
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Consola -->
+            <div class="lg:col-span-8 rounded-2xl bg-[#05080f] border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+              <!-- Barra ventana -->
+              <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                </div>
+                <span class="text-xs font-mono-code text-slate-400">bash — tecnico@fisios</span>
+                <span class="text-[11px] font-mono-code text-slate-500">Tab · ↑↓ · Ctrl+C</span>
+              </div>
+
+              <!-- Salida -->
+              <div id="terminal-output" onclick="document.getElementById('terminal-input').focus()" class="terminal-scanline font-mono-code p-4 h-[380px] sm:h-[430px] overflow-y-auto space-y-1.5 cursor-text"></div>
+
+              <!-- Línea de entrada -->
+              <div class="border-t border-slate-800/90 bg-slate-950/90 px-4 py-3 flex items-start gap-2 font-mono-code text-xs sm:text-sm">
+                <span id="term-prompt-label" class="text-emerald-400 font-semibold whitespace-pre shrink-0 select-none">${escapeHtml(getPromptText())}</span>
+                <input id="terminal-input" type="text" autocomplete="off" spellcheck="false" onkeydown="handleTerminalKeydown(event)" placeholder="Escribe una orden aquí..." class="flex-1 bg-transparent text-slate-100 outline-none placeholder:text-slate-600" />
+              </div>
+            </div>
+
+            <!-- Panel lateral de misiones -->
+            <div id="terminal-sidebar" class="lg:col-span-4 space-y-4"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MINIJUEGO 2: DESAFÍO OCTAL Y REGLA DE PERMISOS (CHMOD LAB)
+    // =========================================================================
+    const ChmodState = {
+      submode: 'octal', // 'octal' | 'access'
+      // Submodo octal
+      octalDir: 'sym2oct', // 'sym2oct' | 'oct2bits'
+      targetOctal: '640',
+      bits: [0,0,0, 0,0,0, 0,0,0],
+      feedback: null,
+      // Submodo acceso
+      accessIdx: 0,
+      accessAnswered: false
+    };
+
+    const OCTAL_PRESETS = ['640', '750', '754', '700', '664', '600', '755', '644', '770', '440'];
+    const ACCESS_CASES = [
+      {
+        perms: '---rwxrwx', owner: 'ana', group: 'fisios',
+        actor: 'ana (pertenece al grupo fisios)', action: 'leer el fichero',
+        canAccess: false,
+        explain: 'NO puede. A cada usuario se le aplica UN SOLO juego de permisos: como ana es la dueña, solo se mira el juego del dueño (---). Los juegos NO se suman.'
+      },
+      {
+        perms: 'r--------', owner: 'tecnico', group: 'fisios',
+        actor: 'root (UID 0)', action: 'modificar y borrar el fichero',
+        canAccess: true,
+        explain: 'SÍ puede. Los permisos rwx no limitan a root (UID 0): puede leer, modificar cualquier fichero y entrar en cualquier carpeta.'
+      },
+      {
+        perms: 'rw-r-----', owner: 'tecnico', group: 'fisios',
+        actor: 'carlos (miembro del grupo fisios)', action: 'leer el fichero',
+        canAccess: true,
+        explain: 'SÍ puede. No es dueño, pero pertenece al grupo fisios, que tiene permiso de lectura (r--).'
+      },
+      {
+        perms: 'rw-r-----', owner: 'tecnico', group: 'fisios',
+        actor: 'carlos (miembro del grupo fisios)', action: 'escribir en el fichero',
+        canAccess: false,
+        explain: 'NO puede. El grupo fisios solo tiene lectura (r--), no escritura (w).'
+      },
+      {
+        perms: 'rwxr-x---', owner: 'tecnico', group: 'fisios',
+        actor: 'invitado (no es dueño ni del grupo fisios)', action: 'entrar en la carpeta',
+        canAccess: false,
+        explain: 'NO puede. Se le aplica el juego de "otros" (---), que no tiene ningún permiso.'
+      },
+      {
+        perms: 'rw-r--r--', owner: 'laura', group: 'fisios',
+        actor: 'invitado (otros)', action: 'leer el fichero',
+        canAccess: true,
+        explain: 'SÍ puede. El juego de otros es r--, lo que permite lectura.'
+      }
+    ];
+
+    function octalToSymbolic(oct) {
+      const map = { '0':'---', '1':'--x', '2':'-w-', '3':'-wx', '4':'r--', '5':'r-x', '6':'rw-', '7':'rwx' };
+      return oct.split('').map(d => map[d]).join('');
+    }
+
+    function nextOctalChallenge() {
+      ChmodState.targetOctal = OCTAL_PRESETS[Math.floor(Math.random() * OCTAL_PRESETS.length)];
+      ChmodState.octalDir = Math.random() > 0.5 ? 'sym2oct' : 'oct2bits';
+      ChmodState.bits = [0,0,0, 0,0,0, 0,0,0];
+      ChmodState.feedback = null;
+      render();
+    }
+
+    function toggleChmodBit(i) {
+      ChmodState.bits[i] = ChmodState.bits[i] ? 0 : 1;
+      SoundEngine.play('key');
+      render();
+    }
+
+    function getBitsOctal() {
+      const d1 = ChmodState.bits[0]*4 + ChmodState.bits[1]*2 + ChmodState.bits[2]*1;
+      const d2 = ChmodState.bits[3]*4 + ChmodState.bits[4]*2 + ChmodState.bits[5]*1;
+      const d3 = ChmodState.bits[6]*4 + ChmodState.bits[7]*2 + ChmodState.bits[8]*1;
+      return `${d1}${d2}${d3}`;
+    }
+
+    function checkOctalAnswer() {
+      let userVal = '';
+      if (ChmodState.octalDir === 'sym2oct') {
+        const inp = document.getElementById('octal-input');
+        userVal = (inp ? inp.value.trim() : '');
+      } else {
+        userVal = getBitsOctal();
+      }
+      if (userVal === ChmodState.targetOctal) {
+        AppState.progress.chmod.score++;
+        addXP(25, true);
+        ChmodState.feedback = { ok: true, msg: `¡Exacto! ${octalToSymbolic(ChmodState.targetOctal)} equivale a ${ChmodState.targetOctal}.` };
+      } else {
+        addXP(0, false);
+        ChmodState.feedback = { ok: false, msg: `Incorrecto (pusiste ${userVal || 'vacío'}). La respuesta correcta es ${ChmodState.targetOctal} (${octalToSymbolic(ChmodState.targetOctal)}).` };
+      }
+      render();
+    }
+
+    function answerAccessCase(choice) {
+      if (ChmodState.accessAnswered) return;
+      const c = ACCESS_CASES[ChmodState.accessIdx];
+      ChmodState.accessAnswered = true;
+      if (choice === c.canAccess) {
+        AppState.progress.chmod.score++;
+        addXP(30, true);
+        ChmodState.feedback = { ok: true, msg: '¡Correcto! ' + c.explain };
+      } else {
+        addXP(0, false);
+        ChmodState.feedback = { ok: false, msg: '¡Trampa! ' + c.explain };
+      }
+      render();
+    }
+
+    function nextAccessCase() {
+      ChmodState.accessIdx = (ChmodState.accessIdx + 1) % ACCESS_CASES.length;
+      ChmodState.accessAnswered = false;
+      ChmodState.feedback = null;
+      SoundEngine.play('key');
+      render();
+    }
+
+    function renderChmodView() {
+      const isOctal = ChmodState.submode === 'octal';
+      const c = ACCESS_CASES[ChmodState.accessIdx];
+
+      return `
+        <div class="space-y-6 animate-fade max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Minijuego 2 · Desafío Octal y Regla de Permisos</h2>
+              <p class="text-xs text-slate-400">Practica r=4, w=2, x=1 y la regla del juego único de Linux.</p>
+            </div>
+            <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="ChmodState.submode='octal'; ChmodState.feedback=null; render();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isOctal ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}">
+                Traductor Octal
+              </button>
+              <button onclick="ChmodState.submode='access'; ChmodState.feedback=null; ChmodState.accessAnswered=false; render();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${!isOctal ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}">
+                ¿Puede acceder?
+              </button>
+            </div>
+          </div>
+
+          ${isOctal ? `
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-6">
+              <div class="text-center space-y-2">
+                <span class="text-xs font-mono-code text-cyan-400 uppercase tracking-wider">
+                  ${ChmodState.octalDir === 'sym2oct' ? 'Convierte de letras a modo octal' : 'Activa los bits r(4) w(2) x(1) para este octal'}
+                </span>
+                <div class="text-3xl sm:text-5xl font-mono-code font-bold text-white tracking-widest py-3">
+                  ${ChmodState.octalDir === 'sym2oct' ? octalToSymbolic(ChmodState.targetOctal) : ChmodState.targetOctal}
+                </div>
+              </div>
+
+              ${ChmodState.octalDir === 'sym2oct' ? `
+                <div class="max-w-xs mx-auto space-y-3">
+                  <input id="octal-input" type="text" maxlength="3" placeholder="Ej: 640" onkeydown="if(event.key==='Enter') checkOctalAnswer()" class="w-full text-center text-2xl font-mono-code font-bold bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl py-3 text-emerald-400 outline-none" />
+                  <button onclick="checkOctalAnswer()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                    Comprobar Octal
+                  </button>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  ${['Dueño (u)', 'Grupo (g)', 'Otros (o)'].map((label, gIdx) => {
+                    const base = gIdx * 3;
+                    const sum = ChmodState.bits[base]*4 + ChmodState.bits[base+1]*2 + ChmodState.bits[base+2]*1;
+                    return `
+                      <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-center space-y-3">
+                        <div class="text-xs font-semibold text-slate-400">${label}</div>
+                        <div class="flex justify-center gap-2">
+                          ${[['r',4],['w',2],['x',1]].map(([lt, val], bIdx) => {
+                            const active = ChmodState.bits[base + bIdx];
+                            return `
+                              <button onclick="toggleChmodBit(${base + bIdx})" class="w-12 h-12 rounded-lg font-mono-code font-bold text-sm border transition flex flex-col items-center justify-center ${active ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}">
+                                <span>${lt}</span>
+                                <span class="text-[10px]">${val}</span>
+                              </button>
+                            `;
+                          }).join('')}
+                        </div>
+                        <div class="text-lg font-mono-code font-bold text-cyan-400">${sum}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="flex justify-center">
+                  <button onclick="checkOctalAnswer()" class="px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                    Comprobar (${getBitsOctal()})
+                  </button>
+                </div>
+              `}
+
+              ${ChmodState.feedback ? `
+                <div class="p-4 rounded-xl border text-sm flex flex-col sm:flex-row items-center justify-between gap-3 ${ChmodState.feedback.ok ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200' : 'bg-red-950/50 border-red-500/40 text-red-200'}">
+                  <span>${ChmodState.feedback.msg}</span>
+                  <button onclick="nextOctalChallenge()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0">Siguiente reto →</button>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-6">
+              <div class="flex items-center justify-between text-xs font-mono-code text-slate-400">
+                <span>CASO ${ChmodState.accessIdx + 1} DE ${ACCESS_CASES.length}</span>
+                <span>REGLA DEL JUEGO ÚNICO</span>
+              </div>
+
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 font-mono-code text-sm sm:text-base text-center space-y-1">
+                <div class="text-emerald-400 font-bold text-lg sm:text-2xl tracking-wider">-${c.perms}</div>
+                <div class="text-slate-400 text-xs sm:text-sm">dueño: <span class="text-cyan-300">${c.owner}</span> &nbsp;|&nbsp; grupo: <span class="text-amber-300">${c.group}</span></div>
+              </div>
+
+              <div class="text-center space-y-1">
+                <p class="text-sm sm:text-base text-slate-200">
+                  El usuario <span class="font-bold text-white">${c.actor}</span> intenta <span class="text-cyan-300 font-semibold">${c.action}</span>.
+                </p>
+                <p class="text-xs text-slate-400">¿El sistema Linux le permitirá el acceso?</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                <button onclick="answerAccessCase(true)" ${ChmodState.accessAnswered ? 'disabled' : ''} class="py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 font-bold text-base transition disabled:opacity-50">
+                  ✔ SÍ PUEDE
+                </button>
+                <button onclick="answerAccessCase(false)" ${ChmodState.accessAnswered ? 'disabled' : ''} class="py-3.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-300 font-bold text-base transition disabled:opacity-50">
+                  ✖ NO PUEDE
+                </button>
+              </div>
+
+              ${ChmodState.feedback ? `
+                <div class="p-4 rounded-xl border text-sm space-y-3 ${ChmodState.feedback.ok ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200' : 'bg-red-950/50 border-red-500/40 text-red-200'}">
+                  <p>${ChmodState.feedback.msg}</p>
+                  <button onclick="nextAccessCase()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Siguiente caso →</button>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. MINIJUEGO 3: AUDITOR DE LOGS Y PUERTOS (MODO DETECTIVE)
+    // =========================================================================
+    const DetectiveState = {
+      idx: 0,
+      answered: false,
+      feedback: null
+    };
+
+    const DETECTIVE_CASES = [
+      {
+        id: 1,
+        title: 'Caso 1 · Rastro de sudo',
+        log: 'Dec 03 10:20:41 servidor sudo[2210]: ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/systemctl stop citas',
+        question: '¿Qué usuario lanzó la orden y qué hizo exactamente?',
+        options: [
+          'El usuario root detuvo el servicio citas desde /home/root',
+          'El usuario ana usó sudo como root para detener el servicio citas',
+          'El usuario citas intentó abrir una sesión como ana',
+          'Falló la autenticación de ana al intentar usar systemctl'
+        ],
+        correct: 1,
+        explain: 'En una línea de sudo, el primer nombre (ana) es quien ejecutó la orden, USER=root indica como quién la ejecutó, y COMMAND muestra la orden exacta.'
+      },
+      {
+        id: 2,
+        title: 'Caso 2 · Punto ciego de auditoría',
+        log: 'Dec 03 11:02:10 servidor sudo[2401]: tecnico : TTY=pts/1 ; PWD=/home/tecnico ; USER=root ; COMMAND=/bin/bash (sudo -i)',
+        question: '¿Por qué usar "sudo -i" es un problema para la auditoría de registros?',
+        options: [
+          'Porque borra automáticamente el archivo /var/log/auth.log',
+          'Porque el registro apunta que se abrió la sesión de root, pero NO las órdenes que se escriben dentro',
+          'Porque permite entrar sin contraseña de usuario',
+          'Porque desactiva el servicio journald mientras dura la sesión'
+        ],
+        correct: 1,
+        explain: 'Con sudo -i se abre una terminal entera de administrador: el registro solo apunta que se abrió, pero no cada orden ejecutada dentro.'
+      },
+      {
+        id: 3,
+        title: 'Caso 3 · Intento fallido de su',
+        log: 'Dec 03 10:15:22 fisios su[2104]: pam_unix(su:auth): authentication failure; logname=ana uid=1002 ruser=ana user=tecnico',
+        question: '¿Quién intentó cambiar de usuario y a qué cuenta quería entrar?',
+        options: [
+          'tecnico intentó entrar en la cuenta de ana',
+          'root intentó entrar en la cuenta de tecnico',
+          'ana (ruser=) intentó entrar en la cuenta de tecnico (user=)',
+          'ana consiguió iniciar sesión correctamente como tecnico'
+        ],
+        correct: 2,
+        explain: 'En las líneas de su con authentication failure, ruser= es quien lo intentó (ana) y user= es la cuenta objetivo (tecnico).'
+      },
+      {
+        id: 4,
+        title: 'Caso 4 · Puerto más expuesto (ss -tulnp)',
+        type: 'ss_click',
+        question: 'Haz clic en la línea de ss -tulnp que representa el servicio MÁS EXPUESTO a la red externa (fuera del propio equipo):',
+        rows: [
+          { text: 'tcp  LISTEN  127.0.0.1:5432  0.0.0.0:*  users:(("postgres",pid=510))', exposed: false },
+          { text: 'tcp  LISTEN  127.0.0.1:631   0.0.0.0:*  users:(("cupsd",pid=701))', exposed: false },
+          { text: 'tcp  LISTEN  0.0.0.0:3306    0.0.0.0:*  users:(("mariadbd",pid=845))', exposed: true },
+          { text: 'tcp  LISTEN  127.0.0.1:8080  0.0.0.0:*  users:(("python3",pid=912))', exposed: false }
+        ],
+        explain: '0.0.0.0:3306 (mariadbd) escucha en TODAS las interfaces de red del equipo, aceptando conexiones externas. 127.0.0.1 solo escucha desde el propio equipo (lo).'
+      },
+      {
+        id: 5,
+        title: 'Caso 5 · Estado de servicios (systemctl)',
+        log: '● citas.service - App Citas Clínica Fisios\n   Loaded: loaded (/lib/systemd/system/citas.service; disabled)\n   Active: active (running) since Thu 09:00:00',
+        question: '¿Qué ocurrirá con el servicio "citas" si reiniciamos ahora mismo el servidor?',
+        options: [
+          'Arrancará automáticamente porque ahora está active (running)',
+          'NO arrancará solo al encender porque está disabled',
+          'El sistema dará un error de GRUB al reiniciar',
+          'Seguirá funcionando sin reiniciar porque los servicios no se paran'
+        ],
+        correct: 1,
+        explain: 'Active significa que está en marcha ahora; enabled/disabled indica si arranca al encender. Al estar disabled, no arrancará tras reiniciar.'
+      },
+      {
+        id: 6,
+        title: 'Caso 6 · Lectura de registros sin ser root',
+        log: '-rw-r----- 1 root adm 14520 dic 03 12:00 /var/log/auth.log',
+        question: '¿A qué grupo estándar de Debian debemos añadir a un auditor para que pueda leer los registros del sistema sin darle permisos de administrador?',
+        options: ['Grupo sudo', 'Grupo shadow', 'Grupo adm', 'Grupo root'],
+        correct: 2,
+        explain: 'El grupo adm en Debian permite a sus miembros leer los registros del sistema sin ser administradores (principio de mínimo privilegio).'
+      }
+    ];
+
+    function answerDetective(choiceIdx) {
+      if (DetectiveState.answered) return;
+      const c = DETECTIVE_CASES[DetectiveState.idx];
+      DetectiveState.answered = true;
+      const isOk = c.type === 'ss_click' ? c.rows[choiceIdx].exposed : (choiceIdx === c.correct);
+
+      if (isOk) {
+        if (!AppState.progress.detective.completed.includes(c.id)) {
+          AppState.progress.detective.completed.push(c.id);
+        }
+        addXP(40, true);
+        DetectiveState.feedback = { ok: true, msg: '¡Buen ojo, auditor! ' + c.explain };
+      } else {
+        addXP(0, false);
+        DetectiveState.feedback = { ok: false, msg: 'No exactamente. ' + c.explain };
+      }
+      render();
+    }
+
+    function nextDetectiveCase() {
+      DetectiveState.idx = (DetectiveState.idx + 1) % DETECTIVE_CASES.length;
+      DetectiveState.answered = false;
+      DetectiveState.feedback = null;
+      SoundEngine.play('key');
+      render();
+    }
+
+    function renderDetectiveView() {
+      const c = DETECTIVE_CASES[DetectiveState.idx];
+      return `
+        <div class="space-y-6 animate-fade max-w-4xl mx-auto">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-white">Minijuego 3 · Auditor de Logs y Puertos</h2>
+              <p class="text-xs text-slate-400">Investiga evidencias reales del servidor de la Clínica Fisios.</p>
+            </div>
+            <span class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono-code text-xs font-bold">
+              Caso ${DetectiveState.idx + 1} / ${DETECTIVE_CASES.length}
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-5">
+            <h3 class="text-lg font-bold text-amber-400">${c.title}</h3>
+
+            ${c.log ? `
+              <pre class="p-4 rounded-xl bg-[#05080f] border border-slate-800 font-mono-code text-xs sm:text-sm text-emerald-300 overflow-x-auto whitespace-pre-wrap">${escapeHtml(c.log)}</pre>
+            ` : ''}
+
+            <p class="text-sm sm:text-base font-semibold text-white">${c.question}</p>
+
+            ${c.type === 'ss_click' ? `
+              <div class="space-y-2 font-mono-code text-xs sm:text-sm">
+                <div class="px-3 py-1.5 text-slate-500 text-xs">Netid  State   Local Address:Port   Peer Address:Port  Process</div>
+                ${c.rows.map((r, i) => `
+                  <button onclick="answerDetective(${i})" ${DetectiveState.answered ? 'disabled' : ''} class="w-full text-left px-4 py-3 rounded-xl bg-[#05080f] hover:bg-slate-800 border transition ${DetectiveState.answered ? (r.exposed ? 'border-emerald-500 text-emerald-300' : 'border-slate-800 text-slate-500') : 'border-slate-800 hover:border-amber-400 text-cyan-300'}">
+                    ${escapeHtml(r.text)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 gap-2.5">
+                ${c.options.map((opt, i) => `
+                  <button onclick="answerDetective(${i})" ${DetectiveState.answered ? 'disabled' : ''} class="text-left px-4 py-3 rounded-xl border text-sm transition ${DetectiveState.answered ? (i === c.correct ? 'bg-emerald-950/60 border-emerald-500 text-emerald-200' : 'bg-slate-950/50 border-slate-800 text-slate-500') : 'bg-slate-950 hover:bg-slate-800 border-slate-800 hover:border-amber-400/60 text-slate-200'}">
+                    ${escapeHtml(opt)}
+                  </button>
+                `).join('')}
+              </div>
+            `}
+
+            ${DetectiveState.feedback ? `
+              <div class="p-4 rounded-xl border text-sm space-y-3 ${DetectiveState.feedback.ok ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200' : 'bg-red-950/50 border-red-500/40 text-red-200'}">
+                <p>${DetectiveState.feedback.msg}</p>
+                <button onclick="nextDetectiveCase()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+                  Siguiente caso →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MINIJUEGO 4: CLASIFICADOR RELÁMPAGO (ARCADE)
+    // =========================================================================
+    const ArcadeState = {
+      roundKey: null, // 'A' | 'B' | 'C'
+      qIdx: 0,
+      score: 0,
+      useTimer: true,
+      timeLeft: 15,
+      timerId: null,
+      finished: false,
+      lastMsg: null
+    };
+
+    const ARCADE_ROUNDS = {
+      A: {
+        title: 'Ronda A · Salvaguardas (P / D / C)',
+        desc: 'Clasifica cada medida en Preventiva (antes), De Detección (durante/después) o Correctiva (después, baja impacto).',
+        buttons: [
+          { id: 'P', label: 'Preventiva (P)', color: 'emerald' },
+          { id: 'D', label: 'De Detección (D)', color: 'amber' },
+          { id: 'C', label: 'Correctiva (C)', color: 'cyan' }
+        ],
+        items: [
+          { text: 'Actualizar los equipos y aplicar parches de seguridad', ans: 'P' },
+          { text: 'Registro de inicios de sesión (/var/log/auth.log)', ans: 'D' },
+          { text: 'Copia de seguridad externa para recuperar datos', ans: 'C' },
+          { text: 'Usar contraseñas largas y únicas', ans: 'P' },
+          { text: 'Detector de humo y alarma de la puerta del servidor', ans: 'D' },
+          { text: 'Plan de restauración tras un incidente y extintor', ans: 'C' }
+        ]
+      },
+      B: {
+        title: 'Ronda B · Redes y Virtualización',
+        desc: 'Identifica el concepto exacto de redes, virtualización e integridad.',
+        buttons: [
+          { id: 'NAT', label: 'NAT / Red NAT', color: 'emerald' },
+          { id: 'VM', label: 'VM / Hipervisor', color: 'cyan' },
+          { id: 'NET', label: 'DHCP / TCP / UDP', color: 'amber' },
+          { id: 'HASH', label: 'SHA-256 / Hash', color: 'purple' }
+        ],
+        items: [
+          { text: 'Varias máquinas virtuales comparten red privada dentro del anfitrión y se ven entre sí', ans: 'NAT' },
+          { text: 'Programa que crea y ejecuta máquinas virtuales y les reparte recursos del anfitrión', ans: 'VM' },
+          { text: 'Servicio que reparte direcciones IP automáticamente al conectarse a la red', ans: 'NET' },
+          { text: 'Algoritmo de huella de 64 caracteres hexadecimales que cambia por completo si varía un bit', ans: 'HASH' },
+          { text: 'Envía con conexión, confirma lo que recibe y reenvía lo que se pierde', ans: 'NET' },
+          { text: 'Cada VM sale a Internet sola detrás de su traducción y NO ve a las demás VM', ans: 'NAT' }
+        ]
+      },
+      C: {
+        title: 'Ronda C · Instalador Seguro (Bastionado Debian)',
+        desc: 'Estás instalando Debian en el servidor de la clínica. ¿Es una decisión SEGURA o INSEGURA?',
+        buttons: [
+          { id: 'OK', label: '✔ Decisión Segura', color: 'emerald' },
+          { id: 'NO', label: '✖ Evitar en Servidor', color: 'red' }
+        ],
+        items: [
+          { text: 'Instalar SIN entorno gráfico (sin escritorio)', ans: 'OK' },
+          { text: 'Activar popularity-contest para enviar estadísticas de paquetes a Debian', ans: 'NO' },
+          { text: 'Usar sistema de ficheros ext4 porque guarda dueño y permisos', ans: 'OK' },
+          { text: 'Dejar la cuenta root sin contraseña y administrar con sudo', ans: 'OK' },
+          { text: 'Mezclar los repositorios de Kali Linux dentro de Debian estable', ans: 'NO' },
+          { text: 'Configurar IP fija y servidor SSH (puerto 22) para administración remota cifrada', ans: 'OK' }
+        ]
+      }
+    };
+
+    function startArcadeRound(key) {
+      ArcadeState.roundKey = key;
+      ArcadeState.qIdx = 0;
+      ArcadeState.score = 0;
+      ArcadeState.finished = false;
+      ArcadeState.lastMsg = null;
+      ArcadeState.timeLeft = 15;
+      if (ArcadeState.timerId) clearInterval(ArcadeState.timerId);
+      if (ArcadeState.useTimer) {
+        ArcadeState.timerId = setInterval(() => {
+          ArcadeState.timeLeft--;
+          const bar = document.getElementById('arcade-timer-text');
+          if (bar) bar.textContent = `${ArcadeState.timeLeft}s`;
+          if (ArcadeState.timeLeft <= 0) {
+            answerArcade('__TIMEOUT__');
+          }
+        }, 1000);
+      }
+      SoundEngine.play('key');
+      render();
+    }
+
+    function answerArcade(choice) {
+      const round = ARCADE_ROUNDS[ArcadeState.roundKey];
+      const item = round.items[ArcadeState.qIdx];
+      if (choice === item.ans) {
+        ArcadeState.score++;
+        addXP(20, true);
+        ArcadeState.lastMsg = { ok: true, text: '¡Correcto! +20 XP' };
+      } else {
+        addXP(0, false);
+        ArcadeState.lastMsg = { ok: false, text: choice === '__TIMEOUT__' ? `¡Tiempo agotado! Era: ${item.ans}` : `Incorrecto. Era: ${item.ans}` };
+      }
+
+      ArcadeState.qIdx++;
+      ArcadeState.timeLeft = 15;
+      if (ArcadeState.qIdx >= round.items.length) {
+        if (ArcadeState.timerId) { clearInterval(ArcadeState.timerId); ArcadeState.timerId = null; }
+        ArcadeState.finished = true;
+        if (!AppState.progress.arcade.roundsDone.includes(ArcadeState.roundKey)) {
+          AppState.progress.arcade.roundsDone.push(ArcadeState.roundKey);
+        }
+        SoundEngine.play('victory');
+        updateHUD();
+      }
+      render();
+    }
+
+    function renderArcadeView() {
+      if (!ArcadeState.roundKey) {
+        return `
+          <div class="space-y-6 animate-fade max-w-4xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-white">Minijuego 4 · Clasificador Relámpago</h2>
+                <p class="text-xs text-slate-400">Elige una ronda temática y clasifica cada concepto antes de que acabe el tiempo.</p>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" ${ArcadeState.useTimer ? 'checked' : ''} onchange="ArcadeState.useTimer = this.checked" class="accent-purple-500">
+                <span>Temporizador (15s/pregunta)</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${Object.entries(ARCADE_ROUNDS).map(([k, r]) => {
+                const done = AppState.progress.arcade.roundsDone.includes(k);
+                return `
+                  <div class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-purple-500/60 p-5 flex flex-col justify-between gap-4 transition">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono-code font-bold text-purple-400">RONDA ${k}</span>
+                        ${done ? '<span class="text-xs text-emerald-400 font-bold">✔ Hecha</span>' : ''}
+                      </div>
+                      <h3 class="text-base font-bold text-white">${r.title.split('·')[1]}</h3>
+                      <p class="text-xs text-slate-400 leading-relaxed">${r.desc}</p>
+                    </div>
+                    <button onclick="startArcadeRound('${k}')" class="w-full py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs transition">
+                      Jugar Ronda ${k}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const round = ARCADE_ROUNDS[ArcadeState.roundKey];
+      if (ArcadeState.finished) {
+        return `
+          <div class="max-w-xl mx-auto rounded-2xl bg-slate-900 border border-purple-500/40 p-7 text-center space-y-5 animate-fade">
+            <div class="text-4xl">⚡</div>
+            <h2 class="text-2xl font-bold text-white">${round.title} completada</h2>
+            <p class="text-slate-300 text-sm">Aciertos: <span class="text-emerald-400 font-mono-code font-bold text-lg">${ArcadeState.score} / ${round.items.length}</span></p>
+            <div class="flex justify-center gap-3">
+              <button onclick="ArcadeState.roundKey=null; render();" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">Otras rondas</button>
+              <button onclick="startArcadeRound('${ArcadeState.roundKey}')" class="px-5 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 text-sm font-bold">Repetir</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const item = round.items[ArcadeState.qIdx];
+      return `
+        <div class="max-w-3xl mx-auto space-y-5 animate-fade">
+          <div class="flex items-center justify-between">
+            <button onclick="if(ArcadeState.timerId) clearInterval(ArcadeState.timerId); ArcadeState.roundKey=null; render();" class="text-xs text-slate-400 hover:text-white">← Volver a rondas</button>
+            <div class="flex items-center gap-3 font-mono-code text-xs">
+              <span class="text-slate-400">${ArcadeState.qIdx + 1}/${round.items.length}</span>
+              ${ArcadeState.useTimer ? `<span id="arcade-timer-text" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">${ArcadeState.timeLeft}s</span>` : ''}
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-8 text-center space-y-6">
+            <div class="text-xs font-mono-code text-purple-400 uppercase">${round.title}</div>
+            <p class="text-lg sm:text-xl font-bold text-white leading-snug min-h-[64px] flex items-center justify-center">
+              "${item.text}"
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${round.buttons.map(b => `
+                <button onclick="answerArcade('${b.id}')" class="py-3.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-purple-400 text-slate-100 font-bold text-sm transition">
+                  ${b.label}
+                </button>
+              `).join('')}
+            </div>
+
+            ${ArcadeState.lastMsg ? `
+              <div class="text-xs font-mono-code ${ArcadeState.lastMsg.ok ? 'text-emerald-400' : 'text-red-400'}">
+                ${ArcadeState.lastMsg.text}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. EXAMEN FINAL INTERACTIVO (15 PREGUNTAS MF0486)
+    // =========================================================================
+    const EXAM_QUESTIONS = [
+      {
+        block: 'A03-A04', type: 'mcq',
+        q: 'En VirtualBox, ¿cuál es la diferencia principal entre una red "NAT" y una "Red NAT"?',
+        options: [
+          'NAT no tiene salida a Internet y Red NAT sí',
+          'En NAT cada VM sale a Internet sola sin ver a las demás VM; en Red NAT comparten una red privada y sí se ven entre sí',
+          'Red NAT solo funciona en Windows y NAT solo en Linux',
+          'No hay diferencia, son dos nombres para el mismo modo'
+        ],
+        ans: 1,
+        explain: 'En NAT cada máquina va sola detrás de su traducción (no ve a las demás VM). En Red NAT comparten una red privada dentro del anfitrión, se ven entre sí y salen a Internet.'
+      },
+      {
+        block: 'A03-A04', type: 'mcq',
+        q: '¿Por qué se elige Debian estable para servidores en lugar de Kali Linux, y qué pasa si mezclamos sus repositorios?',
+        options: [
+          'Debian estable solo recibe correcciones de seguridad y errores; mezclar repositorios de distribuciones distintas suele romper el sistema',
+          'Kali Linux no tiene terminal bash ni soporta SSH',
+          'Debian estable es rolling release y actualiza todo cada día',
+          'Mezclar repositorios de Kali en Debian es la práctica recomendada para servidores'
+        ],
+        ans: 0,
+        explain: 'Kali se basa en Debian testing (rolling) y puede romper algo al actualizar. Debian estable prioriza estabilidad y seguridad; mezclar repositorios de distintas distribuciones suele romper el sistema.'
+      },
+      {
+        block: 'N1', type: 'tf',
+        q: 'Verdadero o Falso: En la terminal de Linux, pulsar Ctrl+C copia el texto seleccionado al portapapeles.',
+        options: ['Verdadero', 'Falso'],
+        ans: 1,
+        explain: 'Falso. En la terminal de Linux, Ctrl+C corta/interrumpe la orden en marcha y devuelve el prompt (no copia).'
+      },
+      {
+        block: 'N1', type: 'mcq',
+        q: '¿Qué riesgo de seguridad implica escribir una contraseña directamente dentro de una orden en bash?',
+        options: [
+          'Ninguno, bash cifra automáticamente todas las órdenes',
+          'Queda guardada en texto claro en el fichero ~/.bash_history a la vista de quien pueda leerlo',
+          'La orden falla con "command not found"',
+          'Se envía automáticamente a popularity-contest'
+        ],
+        ans: 1,
+        explain: 'El intérprete bash guarda el historial de órdenes en .bash_history dentro de la carpeta personal; una contraseña escrita en una orden queda expuesta allí.'
+      },
+      {
+        block: 'N1', type: 'mcq',
+        q: '¿Qué tecla permite salir tanto de "less" como de "man" (que usa less)?',
+        options: ['Ctrl+X', 'Ctrl+C', 'q', 'Tab'],
+        ans: 2,
+        explain: 'Tanto less como man ocupan la terminal y se sale de ambos pulsando la tecla q. (Ctrl+X es para salir de nano).'
+      },
+      {
+        block: 'N1', type: 'mcq',
+        q: '¿Qué diferencia hay entre las órdenes "lsblk" y "df -hT"?',
+        options: [
+          'lsblk lista discos y particiones sin cambiar nada; df -hT muestra sistemas de ficheros montados, su tipo, tamaño y espacio usado/libre',
+          'lsblk formatea particiones y df -hT las cifra',
+          'Ambas muestran exactamente lo mismo',
+          'df -hT solo funciona en Windows'
+        ],
+        ans: 0,
+        explain: 'lsblk muestra discos (ej. sda) y particiones (sda1, sda2...); df -hT muestra los sistemas de ficheros montados, su tipo (Type), tamaño y espacio libre.'
+      },
+      {
+        block: 'N1', type: 'mcq',
+        q: 'Si alguien roba el disco duro de un portátil sin cifrar y lo conecta a otro Linux, ¿le frenan los permisos rwx del sistema?',
+        options: [
+          'Sí, los permisos los aplica el propio disco físico',
+          'No, porque los permisos solo los aplica el SO en marcha; para proteger los datos si se llevan el disco hay que cifrarlos',
+          'Sí, siempre que el sistema de ficheros sea ext4',
+          'Solo le frenan si el disco tiene partición swap'
+        ],
+        ans: 1,
+        explain: 'Los permisos solo protegen dentro del sistema que los aplica. Cifrar transforma los datos para que solo pueda leerlos quien tiene la clave (aunque cifrar no protege de perder los datos si no hay copia).'
+      },
+      {
+        block: 'N2', type: 'mcq',
+        q: '¿Qué fichero guarda las contraseñas transformadas en Linux y quién puede leerlo?',
+        options: [
+          '/etc/passwd — todos los usuarios',
+          '/etc/shadow — solo root y el grupo shadow',
+          '/var/log/auth.log — solo el grupo adm',
+          '~/.bash_history — solo el dueño'
+        ],
+        ans: 1,
+        explain: '/etc/shadow guarda las contraseñas transformadas y solo pueden leerlo root y el grupo shadow.'
+      },
+      {
+        block: 'N2', type: 'cmd',
+        q: 'Escribe la orden exacta (con sudo) para caducar la contraseña del usuario "carlos" y obligarle a cambiarla la próxima vez que entre:',
+        expected: ['sudo passwd -e carlos'],
+        placeholder: 'Ej: sudo ...',
+        explain: 'La orden es: sudo passwd -e carlos. (-e caduca la contraseña inicial; -S muestra el estado L bloqueada o P usable).'
+      },
+      {
+        block: 'N2', type: 'mcq',
+        q: '¿Para qué sirven las órdenes "setfacl" y "getfacl"?',
+        options: [
+          'Para crear y borrar cuentas de usuario',
+          'Para añadir y consultar entradas en la ACL (dar permisos a un usuario o grupo concreto sin cambiar dueño ni grupo)',
+          'Para ver los puertos abiertos en red',
+          'Para cifrar discos USB'
+        ],
+        ans: 1,
+        explain: 'setfacl añade entradas a la Lista de Control de Acceso (ACL) para usuarios/grupos concretos y getfacl la consulta.'
+      },
+      {
+        block: 'N2', type: 'tf',
+        q: 'Verdadero o Falso: La orden "sudo deluser laura" borra la cuenta de usuario y elimina también automáticamente su carpeta personal.',
+        options: ['Verdadero', 'Falso'],
+        ans: 1,
+        explain: 'Falso. "sudo deluser usuario" borra la cuenta, pero NO borra su carpeta personal.'
+      },
+      {
+        block: 'N2', type: 'cmd',
+        q: 'Escribe la orden exacta (con sudo) para añadir al usuario "ana" al grupo "fisios" SIN quitarle los grupos que ya tenía (usando usermod):',
+        expected: ['sudo usermod -aG fisios ana'],
+        placeholder: 'Ej: sudo usermod ...',
+        explain: 'La orden es: sudo usermod -aG fisios ana (la opción -aG añade el grupo sin borrar los existentes).'
+      },
+      {
+        block: 'N3', type: 'mcq',
+        q: '¿Cuál de estas órdenes de systemctl NO necesita "sudo" porque solo consulta información sin cambiar el sistema?',
+        options: [
+          'systemctl start ssh',
+          'systemctl disable cups',
+          'systemctl status ssh',
+          'systemctl stop mariadb'
+        ],
+        ans: 2,
+        explain: 'Mirar cómo está un servicio (systemctl status o is-enabled) no cambia el sistema y no requiere sudo.'
+      },
+      {
+        block: 'N3', type: 'mcq',
+        q: '¿Qué servicio permite administrar un servidor Linux sin escritorio a distancia con comunicación cifrada y en qué puerto escucha por defecto?',
+        options: [
+          'SSH en el puerto 22',
+          'DHCP en el puerto 68',
+          'MariaDB en el puerto 3306',
+          'CUPS en el puerto 631'
+        ],
+        ans: 0,
+        explain: 'SSH es el servicio para manejar un equipo a distancia escribiendo órdenes con comunicación cifrada, por defecto en el puerto 22.'
+      },
+      {
+        block: 'N3', type: 'mcq',
+        q: '¿Por qué proteger GRUB (el cargador de arranque) es una cuestión de seguridad física?',
+        options: [
+          'Porque GRUB guarda las copias de seguridad de la clínica',
+          'Porque quien tiene acceso físico al equipo y a su arranque puede cambiar las contraseñas del sistema',
+          'Porque GRUB abre el puerto 3306 en 0.0.0.0',
+          'Porque sin GRUB no funciona el comando grep'
+        ],
+        ans: 1,
+        explain: 'GRUB es el cargador de arranque; quien tiene acceso físico al equipo y a su arranque puede cambiar las contraseñas.'
+      }
+    ];
+
+    const ExamState = {
+      started: false,
+      finished: false,
+      immediateFeedback: true,
+      qIdx: 0,
+      answers: {},
+      checkedCurrent: false
+    };
+
+    function startExam() {
+      ExamState.started = true;
+      ExamState.finished = false;
+      ExamState.qIdx = 0;
+      ExamState.answers = {};
+      ExamState.checkedCurrent = false;
+      SoundEngine.play('key');
+      render();
+    }
+
+    function isExamAnswerCorrect(idx) {
+      const q = EXAM_QUESTIONS[idx];
+      const userAns = ExamState.answers[idx];
+      if (userAns === undefined || userAns === null) return false;
+      if (q.type === 'cmd') {
+        const norm = String(userAns).trim().replace(/\s+/g, ' ').toLowerCase();
+        return q.expected.some(exp => exp.toLowerCase() === norm);
+      }
+      return userAns === q.ans;
+    }
+
+    function submitExamQuestion(val) {
+      const idx = ExamState.qIdx;
+      ExamState.answers[idx] = val;
+      if (ExamState.immediateFeedback) {
+        ExamState.checkedCurrent = true;
+        const ok = isExamAnswerCorrect(idx);
+        addXP(ok ? 25 : 0, ok);
+        render();
+      } else {
+        SoundEngine.play('key');
+        nextExamQuestion();
+      }
+    }
+
+    function nextExamQuestion() {
+      ExamState.checkedCurrent = false;
+      if (ExamState.qIdx < EXAM_QUESTIONS.length - 1) {
+        ExamState.qIdx++;
+        render();
+      } else {
+        finishExam();
+      }
+    }
+
+    function finishExam() {
+      ExamState.finished = true;
+      let correctCount = 0;
+      EXAM_QUESTIONS.forEach((_, i) => {
+        if (isExamAnswerCorrect(i)) correctCount++;
+      });
+      const grade = (correctCount / EXAM_QUESTIONS.length) * 10;
+      AppState.progress.exam.completed = true;
+      if (AppState.progress.exam.bestScore === null || grade > AppState.progress.exam.bestScore) {
+        AppState.progress.exam.bestScore = grade;
+      }
+      if (grade >= 5) SoundEngine.play('victory');
+      else SoundEngine.play('error');
+      updateHUD();
+      render();
+    }
+
+    function renderExamView() {
+      if (!ExamState.started) {
+        return `
+          <div class="max-w-2xl mx-auto rounded-2xl bg-slate-900 border border-cyan-500/30 p-6 sm:p-8 space-y-6 animate-fade">
+            <div class="space-y-2">
+              <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-c
